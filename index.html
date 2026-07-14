@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FYP.ai — Final Year Project Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ====================================================================
+   ROOT & RESET (Same as before - keeping it compact)
+==================================================================== */
+:root {
+  --bg: #0B0F1A; --bg2: #111827; --bg3: #1A2235; --card: #131C2E;
+  --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.13);
+  --amber: #E8A422; --amber-dim: rgba(232,164,34,0.15); --amber-glow: rgba(232,164,34,0.35);
+  --blue: #4A9EFF; --teal: #2DD4BF; --rose: #FB7185; --green: #4ADE80; --red: #F87171;
+  --text: #EEE9E0; --muted: #8B95A7; --faint: #4A5468;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Outfit', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --r: 10px; --r-lg: 16px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.6;min-height:100vh;}
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--faint);border-radius:3px;}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,0.04) 1px,transparent 1px);background-size:28px 28px;pointer-events:none;z-index:0;}
+.ambient{position:fixed;top:-200px;left:50%;transform:translateX(-50%);width:700px;height:500px;background:radial-gradient(ellipse at center,rgba(232,164,34,0.07) 0%,transparent 65%);pointer-events:none;z-index:0;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes pulse{0%,100%{opacity:0.4;transform:scale(1)}50%{opacity:0.7;transform:scale(1.04)}}
+#authPage{position:relative;z-index:10;min-height:100vh;display:flex;align-items:stretch;}
+#mainPage{display:none;position:relative;z-index:1;}
+.auth-left{width:52%;background:linear-gradient(145deg,#0D1422 0%,#0F1A2E 50%,#0A1020 100%);border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;padding:2.5rem 3rem;position:relative;overflow:hidden;}
+.auth-left::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,0.035) 1px,transparent 1px);background-size:24px 24px;pointer-events:none;}
+.auth-glow-1{position:absolute;top:-150px;right:-150px;width:400px;height:400px;background:radial-gradient(circle,rgba(232,164,34,0.1) 0%,transparent 65%);pointer-events:none;animation:pulse 4s ease infinite;}
+.auth-glow-2{position:absolute;bottom:-100px;left:-100px;width:350px;height:350px;background:radial-gradient(circle,rgba(74,158,255,0.07) 0%,transparent 65%);pointer-events:none;animation:pulse 5s ease 1s infinite;}
+.auth-brand{position:relative;z-index:1;}
+.auth-logo{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--text);margin-bottom:4px;}
+.auth-logo span{color:var(--amber);}
+.auth-tagline{font-family:var(--font-mono);font-size:10px;color:var(--faint);letter-spacing:0.1em;text-transform:uppercase;}
+.auth-hero-text{position:relative;z-index:1;margin:auto 0;}
+.auth-hero-text h2{font-family:var(--font-display);font-size:clamp(2rem,3.5vw,3rem);font-weight:300;line-height:1.15;margin-bottom:1rem;}
+.auth-hero-text h2 em{font-style:italic;color:var(--amber);}
+.auth-hero-text p{font-size:13.5px;color:var(--muted);line-height:1.7;max-width:340px;}
+.float-cards{position:relative;z-index:1;margin-top:2.5rem;display:flex;flex-direction:column;gap:10px;}
+.float-card{background:rgba(19,28,46,0.85);border:1px solid var(--border2);border-radius:var(--r);padding:12px 16px;position:relative;overflow:hidden;}
+.float-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;}
+.float-card.fc-a::before{background:var(--amber);}
+.float-card.fc-b::before{background:var(--blue);}
+.float-card.fc-c::before{background:var(--teal);}
+.float-card:nth-child(1){animation:float 5s ease infinite;}
+.float-card:nth-child(2){animation:float 5s ease 1.5s infinite;margin-left:20px;}
+.float-card:nth-child(3){animation:float 5s ease 3s infinite;}
+.fc-title{font-size:12.5px;font-weight:500;margin-bottom:3px;color:var(--text);}
+.fc-meta{font-family:var(--font-mono);font-size:10px;color:var(--faint);}
+.fc-badge{display:inline-block;font-family:var(--font-mono);font-size:9px;padding:2px 7px;border-radius:20px;margin-top:5px;}
+.fc-badge.easy{background:rgba(74,222,128,0.1);color:var(--green);border:1px solid rgba(74,222,128,0.25);}
+.fc-badge.med{background:var(--amber-dim);color:var(--amber);border:1px solid var(--amber-glow);}
+.fc-badge.hard{background:rgba(251,113,133,0.1);color:var(--rose);border:1px solid rgba(251,113,133,0.25);}
+.auth-features{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;}
+.auth-feature{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted);}
+.auth-feature-dot{width:6px;height:6px;border-radius:50%;background:var(--amber);flex-shrink:0;}
+.auth-right{flex:1;display:flex;align-items:center;justify-content:center;padding:2.5rem 2.5rem;position:relative;z-index:1;}
+.auth-form-wrap{width:100%;max-width:420px;animation:slideLeft .5s ease both;}
+.auth-tabs{display:flex;background:var(--bg3);border-radius:var(--r);padding:4px;margin-bottom:2rem;border:1px solid var(--border);}
+.auth-tab{flex:1;padding:9px 0;font-family:var(--font-body);font-size:13.5px;font-weight:500;border:none;background:transparent;color:var(--muted);cursor:pointer;border-radius:7px;transition:all .2s;}
+.auth-tab.active{background:var(--card);color:var(--text);border:1px solid var(--border2);}
+.auth-form-title{font-family:var(--font-display);font-size:1.85rem;font-weight:300;margin-bottom:.35rem;}
+.auth-form-title em{font-style:italic;color:var(--amber);}
+.auth-form-sub{font-size:13px;color:var(--muted);margin-bottom:1.75rem;line-height:1.6;}
+.role-row{display:flex;gap:10px;margin-bottom:1.4rem;}
+.role-btn{flex:1;padding:11px 10px;border:1px solid var(--border2);border-radius:var(--r);background:var(--bg3);color:var(--muted);font-family:var(--font-body);font-size:13px;cursor:pointer;transition:all .18s;text-align:center;}
+.role-btn:hover{border-color:var(--amber-glow);color:var(--text);}
+.role-btn.active{background:var(--amber-dim);border-color:var(--amber-glow);color:var(--amber);font-weight:500;}
+.role-icon{display:block;font-size:1.2rem;margin-bottom:3px;}
+.field{margin-bottom:1.1rem;}
+.field-label{font-family:var(--font-mono);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:block;}
+.field-input{width:100%;padding:11px 14px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);color:var(--text);font-family:var(--font-body);font-size:14px;outline:none;transition:border-color .18s;}
+.field-input::placeholder{color:var(--faint);}
+.field-input:focus{border-color:var(--amber-glow);}
+.field-input.err{border-color:rgba(248,113,113,0.5);}
+.password-wrap{position:relative;}
+.password-wrap .field-input{padding-right:42px;}
+.pw-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--faint);font-size:1.1rem;transition:color .15s;padding:2px;}
+.pw-toggle:hover{color:var(--muted);}
+.err-msg{font-size:12px;color:var(--red);margin-top:5px;display:none;}
+.err-msg.show{display:block;}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:1.25rem 0;color:var(--faint);font-size:12px;font-family:var(--font-mono);}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border2);}
+.social-row{display:flex;gap:10px;margin-bottom:1.4rem;}
+.social-btn{flex:1;padding:10px;border:1px solid var(--border2);border-radius:var(--r);background:var(--bg3);color:var(--muted);font-size:13px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:7px;font-family:var(--font-body);}
+.social-btn:hover{border-color:var(--border2);color:var(--text);background:var(--card);}
+.social-icon{width:16px;height:16px;flex-shrink:0;}
+.auth-submit{width:100%;padding:13px;background:var(--amber);color:#0B0F1A;border:none;border-radius:var(--r);font-family:var(--font-body);font-size:14.5px;font-weight:600;cursor:pointer;transition:all .18s;position:relative;overflow:hidden;margin-top:.5rem;}
+.auth-submit::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.15) 0%,transparent 60%);}
+.auth-submit:hover{background:#F5B830;transform:translateY(-1px);box-shadow:0 6px 24px var(--amber-glow);}
+.auth-submit:active{transform:translateY(0);}
+.auth-submit:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none;}
+.auth-switch{text-align:center;margin-top:1.25rem;font-size:13px;color:var(--muted);}
+.auth-switch a{color:var(--amber);cursor:pointer;text-decoration:none;font-weight:500;}
+.auth-switch a:hover{text-decoration:underline;}
+.terms-note{font-size:11.5px;color:var(--faint);text-align:center;margin-top:1rem;line-height:1.6;}
+.terms-note a{color:var(--muted);cursor:pointer;}
+.wrapper{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 2rem;}
+nav{position:sticky;top:0;z-index:100;background:rgba(11,15,26,0.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);}
+.nav-inner{max-width:1100px;margin:0 auto;padding:0 2rem;height:62px;display:flex;align-items:center;justify-content:space-between;}
+.nav-logo{font-family:var(--font-display);font-size:1.3rem;font-weight:600;color:var(--text);}
+.nav-logo span{color:var(--amber);}
+.nav-center{display:flex;gap:4px;}
+.nav-tab{font-family:var(--font-mono);font-size:11px;padding:7px 16px;border-radius:6px;border:1px solid transparent;cursor:pointer;color:var(--muted);background:transparent;transition:all .2s;letter-spacing:.05em;text-transform:uppercase;}
+.nav-tab:hover{color:var(--text);background:var(--bg3);border-color:var(--border2);}
+.nav-tab.active{color:var(--amber);background:var(--amber-dim);border-color:var(--amber-glow);}
+.nav-right{display:flex;align-items:center;gap:12px;}
+.nav-user{display:flex;align-items:center;gap:9px;}
+.user-avatar{width:34px;height:34px;border-radius:50%;background:var(--amber-dim);border:1.5px solid var(--amber-glow);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:.85rem;font-weight:600;color:var(--amber);flex-shrink:0;}
+.user-info{line-height:1.3;}
+.user-name{font-size:13px;font-weight:500;color:var(--text);}
+.user-role{font-family:var(--font-mono);font-size:9.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.07em;}
+.nav-badge{font-family:var(--font-mono);font-size:10px;padding:3px 10px;border-radius:20px;border:1px solid var(--amber-glow);color:var(--amber);background:var(--amber-dim);letter-spacing:.08em;text-transform:uppercase;}
+.logout-btn{font-family:var(--font-mono);font-size:10px;padding:6px 12px;border-radius:6px;border:1px solid var(--border2);cursor:pointer;color:var(--muted);background:transparent;transition:all .15s;letter-spacing:.05em;text-transform:uppercase;}
+.logout-btn:hover{color:var(--rose);border-color:rgba(251,113,133,0.3);background:rgba(251,113,133,0.05);}
+.hero{padding:4.5rem 0 3.5rem;text-align:center;position:relative;}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;color:var(--amber);letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--amber-glow);background:var(--amber-dim);padding:5px 14px;border-radius:20px;margin-bottom:1.75rem;animation:fadeUp .6s ease both;}
+.hero-eyebrow::before{content:'✦';font-size:8px;}
+.hero h1{font-family:var(--font-display);font-size:clamp(2.6rem,5.5vw,4.2rem);font-weight:300;line-height:1.1;letter-spacing:-.01em;margin-bottom:1.25rem;animation:fadeUp .6s ease .1s both;}
+.hero h1 em{font-style:italic;color:var(--amber);font-weight:400;}
+.hero-sub{font-size:1rem;color:var(--muted);max-width:500px;margin:0 auto 2.25rem;font-weight:300;line-height:1.75;animation:fadeUp .6s ease .2s both;}
+.hero-stats{display:flex;justify-content:center;border:1px solid var(--border2);border-radius:var(--r-lg);overflow:hidden;width:fit-content;margin:0 auto;animation:fadeUp .6s ease .3s both;}
+.stat-item{padding:.9rem 2.25rem;border-right:1px solid var(--border2);text-align:center;}
+.stat-item:last-child{border-right:none;}
+.stat-val{font-family:var(--font-display);font-size:1.8rem;font-weight:600;color:var(--amber);display:block;line-height:1;margin-bottom:3px;}
+.stat-lbl{font-family:var(--font-mono);font-size:10px;color:var(--faint);text-transform:uppercase;letter-spacing:.1em;}
+.tab-content{display:none;}
+.tab-content.active{display:block;animation:fadeUp .4s ease both;}
+.form-layout{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;}
+.form-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.5rem;transition:border-color .2s;}
+.form-card:hover{border-color:var(--border2);}
+.form-card.full{grid-column:1/-1;}
+.card-label{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem;display:flex;align-items:center;gap:7px;}
+.card-label svg{width:14px;height:14px;flex-shrink:0;opacity:.7;}
+.chips{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{font-size:12px;font-family:var(--font-body);padding:5px 13px;border-radius:20px;border:1px solid var(--border2);cursor:pointer;color:var(--muted);background:var(--bg3);transition:all .15s;user-select:none;}
+.chip:hover{border-color:var(--amber-glow);color:var(--text);}
+.chip.on{background:var(--amber-dim);border-color:var(--amber-glow);color:var(--amber);font-weight:500;}
+.note-area{width:100%;min-height:80px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:12px 14px;color:var(--text);font-family:var(--font-body);font-size:13.5px;resize:vertical;outline:none;transition:border-color .2s;line-height:1.6;}
+.note-area::placeholder{color:var(--faint);}
+.note-area:focus{border-color:var(--amber-glow);}
+.diff-row{display:flex;gap:10px;}
+.diff-btn{flex:1;padding:9px;border-radius:var(--r);border:1px solid var(--border2);background:var(--bg3);color:var(--muted);font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;cursor:pointer;transition:all .15s;}
+.diff-btn:hover{color:var(--text);}
+.diff-btn.on-easy{background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.35);color:var(--green);}
+.diff-btn.on-medium{background:var(--amber-dim);border-color:var(--amber-glow);color:var(--amber);}
+.diff-btn.on-hard{background:rgba(251,113,133,.1);border-color:rgba(251,113,133,.3);color:var(--rose);}
+.gen-wrap{margin-bottom:3rem;}
+.gen-btn{width:100%;padding:16px;background:var(--amber);color:#0B0F1A;border:none;border-radius:var(--r-lg);font-family:var(--font-body);font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:all .2s;letter-spacing:.01em;position:relative;overflow:hidden;}
+.gen-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.15) 0%,transparent 60%);}
+.gen-btn:hover{background:#F5B830;transform:translateY(-1px);box-shadow:0 8px 30px var(--amber-glow);}
+.gen-btn:active{transform:translateY(0);}
+.gen-btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none;}
+.gen-btn svg{width:18px;height:18px;flex-shrink:0;}
+.ideas-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;}
+.ideas-title{font-family:var(--font-display);font-size:1.6rem;font-weight:300;}
+.ideas-title span{color:var(--amber);font-style:italic;}
+.ideas-meta{font-family:var(--font-mono);font-size:11px;color:var(--faint);}
+.ideas-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-bottom:4rem;}
+.idea-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.4rem;position:relative;overflow:hidden;transition:all .25s;animation:fadeUp .5s ease both;}
+.idea-card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,.4);}
+.idea-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px;}
+.idea-card[data-accent="amber"]::before{background:var(--amber);}
+.idea-card[data-accent="blue"]::before{background:var(--blue);}
+.idea-card[data-accent="teal"]::before{background:var(--teal);}
+.idea-card[data-accent="rose"]::before{background:var(--rose);}
+.idea-card[data-accent="green"]::before{background:var(--green);}
+.card-num{font-family:var(--font-mono);font-size:10px;color:var(--faint);margin-bottom:.6rem;letter-spacing:.08em;}
+.card-title{font-family:var(--font-display);font-size:1.12rem;font-weight:400;line-height:1.3;margin-bottom:.6rem;}
+.card-desc{font-size:12.5px;color:var(--muted);line-height:1.65;margin-bottom:1rem;}
+.card-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.card-tags{display:flex;gap:5px;flex-wrap:wrap;}
+.card-tag{font-size:10px;font-family:var(--font-mono);padding:3px 8px;border-radius:4px;background:var(--bg3);color:var(--faint);border:1px solid var(--border);}
+.diff-pill{font-size:10px;font-family:var(--font-mono);padding:3px 10px;border-radius:20px;font-weight:500;letter-spacing:.05em;white-space:nowrap;}
+.diff-easy{background:rgba(74,222,128,.1);color:var(--green);border:1px solid rgba(74,222,128,.25);}
+.diff-medium{background:var(--amber-dim);color:var(--amber);border:1px solid var(--amber-glow);}
+.diff-hard{background:rgba(251,113,133,.1);color:var(--rose);border:1px solid rgba(251,113,133,.25);}
+.star-row{display:flex;align-items:center;gap:3px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+.star-row label{font-family:var(--font-mono);font-size:10px;color:var(--faint);margin-right:4px;}
+.star{font-size:16px;cursor:pointer;color:var(--faint);transition:color .1s,transform .1s;user-select:none;}
+.star:hover,.star.on{color:var(--amber);}
+.star:hover{transform:scale(1.2);}
+.state-box{text-align:center;padding:4rem 2rem;border:1px dashed var(--border2);border-radius:var(--r-lg);margin-bottom:3rem;}
+.state-icon{font-size:3rem;margin-bottom:1rem;display:block;opacity:.35;}
+.state-title{font-family:var(--font-display);font-size:1.3rem;font-weight:300;margin-bottom:.4rem;}
+.state-sub{font-size:13px;color:var(--muted);}
+.loading-dots span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--amber);margin:0 3px;animation:bounce 1.2s ease infinite;}
+.loading-dots span:nth-child(2){animation-delay:.2s;}
+.loading-dots span:nth-child(3){animation-delay:.4s;}
+.fac-banner{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--blue);border-radius:var(--r-lg);padding:1.25rem 1.5rem;margin-bottom:2rem;display:flex;gap:1rem;align-items:flex-start;}
+.fac-banner-icon{font-size:1.4rem;flex-shrink:0;margin-top:2px;}
+.fac-banner h3{font-family:var(--font-display);font-size:1.15rem;font-weight:400;margin-bottom:3px;}
+.fac-banner p{font-size:13px;color:var(--muted);line-height:1.6;}
+.fac-cards{display:flex;flex-direction:column;gap:1.25rem;margin-bottom:4rem;}
+.fac-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.5rem;transition:border-color .2s;}
+.fac-card:hover{border-color:var(--border2);}
+.fac-card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;gap:1rem;}
+.fac-card-title{font-family:var(--font-display);font-size:1.15rem;font-weight:400;}
+.fac-card-meta{font-family:var(--font-mono);font-size:11px;color:var(--faint);margin-bottom:.75rem;}
+.fac-card-desc{font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:1.25rem;}
+.fac-divider{height:1px;background:var(--border);margin:1rem 0;}
+.fac-stars-row{display:flex;align-items:center;gap:4px;margin-bottom:1rem;}
+.fac-stars-row label{font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-right:6px;}
+.fac-star{font-size:20px;cursor:pointer;color:var(--faint);transition:color .1s,transform .1s;user-select:none;}
+.fac-star:hover,.fac-star.on{color:var(--amber);}
+.fac-textarea{width:100%;min-height:70px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:10px 13px;color:var(--text);font-family:var(--font-body);font-size:13px;resize:vertical;outline:none;transition:border-color .2s;margin-bottom:10px;}
+.fac-textarea::placeholder{color:var(--faint);}
+.fac-textarea:focus{border-color:rgba(74,158,255,.45);}
+.fac-submit-btn{padding:8px 20px;border:1px solid rgba(74,158,255,.4);background:var(--blue-dim);color:var(--blue);border-radius:var(--r);font-family:var(--font-body);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;}
+.fac-submit-btn:hover{background:rgba(74,158,255,.2);}
+.submitted-badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:11px;color:var(--green);background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.25);padding:5px 12px;border-radius:20px;}
+.fac-feedback-preview{font-size:12.5px;color:var(--muted);font-style:italic;margin-top:8px;padding-left:12px;border-left:2px solid var(--border2);line-height:1.6;}
+.no-ideas-msg{text-align:center;padding:3rem;color:var(--faint);font-family:var(--font-mono);font-size:12px;letter-spacing:.05em;border:1px dashed var(--border2);border-radius:var(--r-lg);}
+footer{border-top:1px solid var(--border);padding:2rem 0;text-align:center;color:var(--faint);font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;}
+footer span{color:var(--amber);}
+@media(max-width:860px){
+  .auth-left{display:none;}
+  .auth-right{width:100%;padding:2rem 1.5rem;}
+  .form-layout{grid-template-columns:1fr;}
+  .ideas-grid{grid-template-columns:1fr;}
+  .hero h1{font-size:2.4rem;}
+  .hero-stats{flex-direction:column;}
+  .stat-item{border-right:none;border-bottom:1px solid var(--border2);}
+  .stat-item:last-child{border-bottom:none;}
+  .nav-center{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="ambient"></div>
+
+<!-- AUTH PAGE -->
+<div id="authPage">
+  <div class="auth-left">
+    <div class="auth-glow-1"></div>
+    <div class="auth-glow-2"></div>
+    <div class="auth-brand">
+      <div class="auth-logo">FYP<span>.</span>ai</div>
+      <div class="auth-tagline">Final Year Project Generator</div>
+    </div>
+    <div class="auth-hero-text">
+      <h2>Your <em>perfect</em> project<br>starts here.</h2>
+      <p>AI-powered project discovery tailored to your skills and interests.</p>
+      <div class="float-cards" style="margin-top:2rem;">
+        <div class="float-card fc-a"><div class="fc-title">Smart Crop Disease Detection</div><div class="fc-meta">Python · Computer Vision · IoT</div><span class="fc-badge med">Medium</span></div>
+        <div class="float-card fc-b"><div class="fc-title">Real-Time Sign Language Translator</div><div class="fc-meta">Deep Learning · NLP · React</div><span class="fc-badge hard">Hard</span></div>
+        <div class="float-card fc-c"><div class="fc-title">Campus Mental Health Chatbot</div><div class="fc-meta">NLP · Django · ML</div><span class="fc-badge easy">Easy</span></div>
+      </div>
+    </div>
+    <div class="auth-features">
+      <div class="auth-feature"><span class="auth-feature-dot"></span>Generates 6 unique ideas per session</div>
+      <div class="auth-feature"><span class="auth-feature-dot"></span>Difficulty ratings for every suggestion</div>
+      <div class="auth-feature"><span class="auth-feature-dot"></span>Faculty review & feedback system</div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-form-wrap">
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="showAuthForm('login')">Sign In</button>
+        <button class="auth-tab" onclick="showAuthForm('signup')">Sign Up</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="loginForm">
+        <div class="auth-form-title">Welcome <em>back</em></div>
+        <div class="auth-form-sub">Sign in to continue generating project ideas.</div>
+        <div class="role-row">
+          <button class="role-btn active" onclick="setLoginRole('student')"><span class="role-icon">🎓</span>Student</button>
+          <button class="role-btn" onclick="setLoginRole('faculty')"><span class="role-icon">🏛️</span>Faculty</button>
+        </div>
+        <div class="field">
+          <label class="field-label">Email Address</label>
+          <input type="email" class="field-input" id="l-email" placeholder="you@university.edu"/>
+          <div class="err-msg" id="l-email-err">Please enter a valid email.</div>
+        </div>
+        <div class="field">
+          <label class="field-label">Password</label>
+          <div class="password-wrap">
+            <input type="password" class="field-input" id="l-pass" placeholder="••••••••"/>
+            <button class="pw-toggle" onclick="togglePw('l-pass',this)" type="button">👁</button>
+          </div>
+          <div class="err-msg" id="l-pass-err">Password must be at least 6 characters.</div>
+        </div>
+        <button class="auth-submit" onclick="doLogin()">Sign In →</button>
+        <div class="auth-switch">Don't have an account? <a onclick="showAuthForm('signup')">Sign up free</a></div>
+      </div>
+
+      <!-- SIGNUP FORM -->
+      <div id="signupForm" style="display:none;">
+        <div class="auth-form-title">Join <em>FYP.ai</em></div>
+        <div class="auth-form-sub">Create your account and start discovering projects.</div>
+        <div class="role-row">
+          <button class="role-btn active" onclick="setSignupRole('student')"><span class="role-icon">🎓</span>Student</button>
+          <button class="role-btn" onclick="setSignupRole('faculty')"><span class="role-icon">🏛️</span>Faculty</button>
+        </div>
+        <div class="field">
+          <label class="field-label">Full Name</label>
+          <input type="text" class="field-input" id="s-name" placeholder="Ahmad Raza"/>
+          <div class="err-msg" id="s-name-err">Please enter your name.</div>
+        </div>
+        <div class="field">
+          <label class="field-label">University Email</label>
+          <input type="email" class="field-input" id="s-email" placeholder="s2021-cs-001@uos.edu.pk"/>
+          <div class="err-msg" id="s-email-err">Please enter a valid email.</div>
+        </div>
+        <div class="field">
+          <label class="field-label">Password</label>
+          <div class="password-wrap">
+            <input type="password" class="field-input" id="s-pass" placeholder="Min. 6 characters"/>
+            <button class="pw-toggle" onclick="togglePw('s-pass',this)" type="button">👁</button>
+          </div>
+          <div class="err-msg" id="s-pass-err">Password must be at least 6 characters.</div>
+        </div>
+        <div class="field">
+          <label class="field-label">Confirm Password</label>
+          <div class="password-wrap">
+            <input type="password" class="field-input" id="s-pass2" placeholder="Repeat password"/>
+            <button class="pw-toggle" onclick="togglePw('s-pass2',this)" type="button">👁</button>
+          </div>
+          <div class="err-msg" id="s-pass2-err">Passwords do not match.</div>
+        </div>
+        <button class="auth-submit" onclick="doSignup()">Create Account →</button>
+        <div class="auth-switch">Already have an account? <a onclick="showAuthForm('login')">Sign in</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP PAGE -->
+<div id="mainPage">
+  <nav>
+    <div class="nav-inner">
+      <div class="nav-logo">FYP<span>.</span>ai</div>
+      <div class="nav-center">
+        <button class="nav-tab active" onclick="switchTab('student')">⬡ Student</button>
+        <button class="nav-tab" onclick="switchTab('faculty')">◈ Faculty</button>
+      </div>
+      <div class="nav-right">
+        <span class="nav-badge">Beta v1.0</span>
+        <div class="nav-user">
+          <div class="user-avatar" id="userAvatar">?</div>
+          <div class="user-info">
+            <div class="user-name" id="userName">—</div>
+            <div class="user-role" id="userRole">—</div>
+          </div>
+        </div>
+        <button class="logout-btn" onclick="doLogout()">Sign Out</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wrapper">
+    <section class="hero">
+      <div class="hero-eyebrow">AI-Powered Project Discovery</div>
+      <h1>Find your <em>perfect</em><br>final year project</h1>
+      <p class="hero-sub">Select your skills and interests. Our AI generates unique, feasible project ideas rated by difficulty and open for faculty review.</p>
+      <div class="hero-stats">
+        <div class="stat-item"><span class="stat-val">20</span><div class="stat-lbl">Skill Tags</div></div>
+        <div class="stat-item"><span class="stat-val">15</span><div class="stat-lbl">Domains</div></div>
+        <div class="stat-item"><span class="stat-val" id="genCount">0</span><div class="stat-lbl">Ideas Generated</div></div>
+      </div>
+    </section>
+
+    <!-- STUDENT TAB -->
+    <div class="tab-content active" id="tab-student">
+      <div class="form-layout">
+        <div class="form-card">
+          <div class="card-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Your Skills</div>
+          <div class="chips" id="skillChips"></div>
+        </div>
+        <div class="form-card">
+          <div class="card-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Interest Domains</div>
+          <div class="chips" id="interestChips"></div>
+        </div>
+        <div class="form-card full">
+          <div class="card-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Additional Context <span style="font-style:italic;color:var(--faint);font-size:10px;">(optional)</span></div>
+          <textarea class="note-area" id="freeText" placeholder="e.g. I want a web app that could become a startup..."></textarea>
+        </div>
+        <div class="form-card full">
+          <div class="card-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Preferred Difficulty</div>
+          <div class="diff-row" id="diffRow"></div>
+        </div>
+      </div>
+      <div class="gen-wrap">
+        <button class="gen-btn" id="genBtn" onclick="generateIdeas()" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          <span id="genBtnText">Generate Project Ideas</span>
+        </button>
+      </div>
+      <div id="ideasSection"></div>
+    </div>
+
+    <!-- FACULTY TAB -->
+    <div class="tab-content" id="tab-faculty">
+      <div class="fac-banner">
+        <span class="fac-banner-icon">🎓</span>
+        <div>
+          <h3>Faculty Review Panel</h3>
+          <p>Review AI-generated project ideas submitted by students. Rate each idea and leave feedback.</p>
+        </div>
+      </div>
+      <div id="facSection"></div>
+    </div>
+  </div>
+  <footer><div class="wrapper">Built with ✦ &nbsp;<span>FYP.ai</span>&nbsp; — AI-Powered Final Year Project Generator</div></footer>
+</div>
+
+<script>
+// ============================================================
+// CONSTANTS
+// ============================================================
+const BACKEND_URL = 'http://localhost:5000/api';
+
+const SKILLS = ['Python','Machine Learning','Deep Learning','Web Dev','React','Node.js','Java','C++',
+  'Data Science','NLP','Computer Vision','Blockchain','IoT','Flutter','Django',
+  'Cloud (AWS/GCP)','Cybersecurity','AR/VR','Robotics','Data Visualization'];
+
+const INTERESTS = ['Healthcare','Finance','Education','Environment','Smart Cities','Agriculture',
+  'E-Commerce','Gaming','Social Media','Logistics','Mental Health','Sports Analytics',
+  'Music & Art','Disaster Management','Language Technology'];
+
+const DIFFS = ['Easy','Medium','Hard'];
+const ACCENTS = ['amber','blue','teal','rose','green','amber','blue','teal'];
+
+const IDEA_DATABASE = [
+  { title: "AI-Powered Resume Screener", description: "Automatically parse and rank job applications using NLP.", tags: ["Python","NLP","Machine Learning"], difficulty: "Medium" },
+  { title: "Smart Campus Navigation App", description: "Indoor navigation system using QR codes and Bluetooth beacons.", tags: ["Flutter","IoT","Maps API"], difficulty: "Hard" },
+  { title: "Online Exam Proctoring System", description: "Monitor students during online exams using computer vision.", tags: ["Python","OpenCV","Deep Learning"], difficulty: "Hard" },
+  { title: "Student Feedback Analyzer", description: "Analyze course feedback using sentiment analysis.", tags: ["NLP","Python","Data Viz"], difficulty: "Medium" },
+  { title: "Gamified E-Learning Platform", description: "Learn programming through interactive challenges and badges.", tags: ["React","Node.js","MongoDB"], difficulty: "Medium" },
+  { title: "Campus Lost & Found System", description: "Report and track lost items with image uploads.", tags: ["Flutter","Firebase","ML"], difficulty: "Easy" },
+  { title: "Automated Timetable Generator", description: "Generate conflict-free class schedules using genetic algorithms.", tags: ["Python","Django","Algorithms"], difficulty: "Hard" },
+  { title: "Hostel Expense Splitter", description: "Track shared expenses among roommates.", tags: ["React","Node.js","MongoDB"], difficulty: "Easy" },
+  { title: "Placement Preparation Tracker", description: "Track DSA topics and mock test scores.", tags: ["JavaScript","LocalStorage","Chart.js"], difficulty: "Easy" },
+  { title: "Blockchain Certificate Verifier", description: "Issue and verify academic certificates on blockchain.", tags: ["Solidity","Web3.js","React"], difficulty: "Hard" },
+  { title: "Mental Health Chatbot", description: "Anonymous chatbot for students to discuss stress and anxiety.", tags: ["Python","NLP","Flask"], difficulty: "Medium" },
+  { title: "Smart Irrigation System", description: "IoT-based soil moisture monitoring.", tags: ["IoT","Arduino","Node.js"], difficulty: "Hard" }
+];
+
+// ============================================================
+// GLOBAL STATE
+// ============================================================
+let authState = { loginRole: 'student', signupRole: 'student' };
+let currentUser = null;
+let state = {
+  skills: [],
+  interests: [],
+  difficulty: [],
+  ideas: [],
+  loading: false,
+  studentRatings: {},
+  facultyRatings: {},
+  comments: {},
+  submitted: {},
+  totalGenerated: 0
+};
+
+// ============================================================
+// BACKEND API CALLS
+// ============================================================
+async function signup(name, email, password, role) {
+  try {
+    const response = await fetch(`${BACKEND_URL}/signup`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password, role })
+    });
+    const data = await response.json();
+    if (data.success) {
+      currentUser = data.user;
+      localStorage.setItem('currentUser', JSON.stringify(currentUser));
+      showApp();
+      // Load saved skills and ideas after login
+      await loadUserData();
+      return true;
+    } else {
+      alert(data.error);
+      return false;
+    }
+  } catch (error) {
+    alert('Backend not running. Please run: node server.js');
+    return false;
+  }
+}
+
+async function login(email, password, role) {
+  try {
+    const response = await fetch(`${BACKEND_URL}/login`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, role })
+    });
+    const data = await response.json();
+    if (data.success) {
+      currentUser = data.user;
+      localStorage.setItem('currentUser', JSON.stringify(currentUser));
+      showApp();
+      await loadUserData();
+      return true;
+    } else {
+      alert(data.error);
+      return false;
+    }
+  } catch (error) {
+    alert('Backend not running. Please run: node server.js');
+    return false;
+  }
+}
+
+async function saveSkillsInterestsToBackend() {
+  if (!currentUser) return;
+  try {
+    await fetch(`${BACKEND_URL}/save-skills-interests`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        user_id: currentUser.user_id,
+        skills: state.skills,
+        interests: state.interests
+      })
+    });
+  } catch (error) {
+    console.error('Failed to save skills/interests:', error);
+  }
+}
+
+async function saveIdeasToBackend() {
+  if (!currentUser) return;
+  try {
+    await fetch(`${BACKEND_URL}/save-ideas`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        user_id: currentUser.user_id,
+        ideas: state.ideas,
+        skills: state.skills,
+        interests: state.interests
+      })
+    });
+    console.log('✅ Ideas saved to database');
+  } catch (error) {
+    console.error('Failed to save ideas:', error);
+  }
+}
+
+async function saveRatingToBackend(ideaIndex, rating) {
+  if (!currentUser) return;
+  try {
+    await fetch(`${BACKEND_URL}/save-rating`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        user_id: currentUser.user_id,
+        idea_index: ideaIndex,
+        rating: rating
+      })
+    });
+  } catch (error) {
+    console.error('Failed to save rating:', error);
+  }
+}
+
+async function loadUserData() {
+  if (!currentUser) return;
+  try {
+    // Load saved ideas
+    const ideasResponse = await fetch(`${BACKEND_URL}/get-ideas/${currentUser.user_id}`);
+    const ideasData = await ideasResponse.json();
+    if (ideasData.success && ideasData.ideas.length) {
+      state.ideas = ideasData.ideas;
+      state.skills = ideasData.skills || [];
+      state.interests = ideasData.interests || [];
+      
+      // Update UI with loaded skills/interests
+      buildChips('skillChips', SKILLS, 'skills');
+      buildChips('interestChips', INTERESTS, 'interests');
+      
+      renderIdeas();
+      renderFaculty();
+    }
+    
+    // Load ratings
+    const ratingsResponse = await fetch(`${BACKEND_URL}/get-ratings/${currentUser.user_id}`);
+    const ratingsData = await ratingsResponse.json();
+    if (ratingsData.success) {
+      state.studentRatings = ratingsData.ratings;
+    }
+  } catch (error) {
+    console.error('Failed to load user data:', error);
+  }
+}
+
+// ============================================================
+// LOCAL IDEA GENERATOR
+// ============================================================
+function generateLocalIdeas() {
+  let filteredIdeas = [...IDEA_DATABASE];
+  
+  if (state.skills.length > 0) {
+    filteredIdeas = filteredIdeas.filter(idea => 
+      idea.tags.some(tag => state.skills.some(skill => 
+        tag.toLowerCase().includes(skill.toLowerCase()) || 
+        skill.toLowerCase().includes(tag.toLowerCase())
+      ))
+    );
+  }
+  
+  if (state.interests.length > 0) {
+    filteredIdeas = filteredIdeas.filter(idea =>
+      state.interests.some(interest =>
+        idea.title.toLowerCase().includes(interest.toLowerCase()) ||
+        idea.description.toLowerCase().includes(interest.toLowerCase()) ||
+        idea.tags.some(tag => tag.toLowerCase().includes(interest.toLowerCase()))
+      )
+    );
+  }
+  
+  if (state.difficulty.length > 0) {
+    filteredIdeas = filteredIdeas.filter(idea => 
+      state.difficulty.includes(idea.difficulty)
+    );
+  }
+  
+  if (filteredIdeas.length === 0) {
+    filteredIdeas = [...IDEA_DATABASE];
+  }
+  
+  // Shuffle
+  for (let i = filteredIdeas.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [filteredIdeas[i], filteredIdeas[j]] = [filteredIdeas[j], filteredIdeas[i]];
+  }
+  
+  return filteredIdeas.slice(0, 6);
+}
+
+// ============================================================
+// RENDER FUNCTIONS
+// ============================================================
+function renderLoading() {
+  const sec = document.getElementById('ideasSection');
+  if (sec) sec.innerHTML = `<div class="state-box"><div class="loading-dots"><span></span><span></span><span></span></div><div class="state-title">Crafting your project ideas...</div></div>`;
+}
+
+function renderIdeas() {
+  const sec = document.getElementById('ideasSection');
+  if (!sec) return;
+  
+  if (!state.ideas.length && !state.loading) {
+    sec.innerHTML = `<div class="state-box"><span class="state-icon">✦</span><div class="state-title">Your ideas will appear here</div><p class="state-sub">Select skills and interests, then click Generate.</p></div>`;
+    return;
+  }
+  
+  if (state.loading) return;
+  
+  let html = `<div class="ideas-header"><div class="ideas-title">${state.ideas.length} <span>tailored</span> ideas</div></div><div class="ideas-grid">`;
+  state.ideas.forEach((idea, i) => {
+    const dc = (idea.difficulty || 'medium').toLowerCase();
+    const acc = ACCENTS[i % ACCENTS.length];
+    const tagHtml = (idea.tags || []).slice(0, 3).map(t => `<span class="card-tag">${t}</span>`).join('');
+    const r = state.studentRatings[i] || 0;
+    let starHtml = '<label>Rate:</label>';
+    for (let s = 1; s <= 5; s++) starHtml += `<span class="star${r >= s ? ' on' : ''}" onclick="rateIdea(${i},${s})">★</span>`;
+    html += `<div class="idea-card" data-accent="${acc}">
+      <div class="card-num">IDEA ${String(i + 1).padStart(2, '0')}</div>
+      <div class="card-title">${idea.title}</div>
+      <div class="card-desc">${idea.description}</div>
+      <div class="card-footer"><div class="card-tags">${tagHtml}</div><span class="diff-pill diff-${dc}">${idea.difficulty || 'Medium'}</span></div>
+      <div class="star-row" id="srow-${i}">${starHtml}</div>
+    </div>`;
+  });
+  html += `</div>`;
+  sec.innerHTML = html;
+}
+
+function renderFaculty() {
+  const sec = document.getElementById('facSection');
+  if (!sec) return;
+  if (!state.ideas.length) {
+    sec.innerHTML = `<div class="no-ideas-msg">No ideas to review yet. Ask students to generate ideas first!</div>`;
+    return;
+  }
+  let html = '<div class="fac-cards">';
+  state.ideas.forEach((idea, i) => {
+    const dc = (idea.difficulty || 'medium').toLowerCase();
+    const fr = state.facultyRatings[i] || 0;
+    let starHtml = '';
+    for (let s = 1; s <= 5; s++) starHtml += `<span class="fac-star${fr >= s ? ' on' : ''}" onclick="rateFac(${i},${s})">★</span>`;
+    const tagStr = (idea.tags || []).join(' · ');
+    html += `<div class="fac-card">
+      <div class="fac-card-head"><div><div class="fac-card-title">${idea.title}</div><div class="fac-card-meta">${tagStr}</div></div><span class="diff-pill diff-${dc}">${idea.difficulty || 'Medium'}</span></div>
+      <div class="fac-card-desc">${idea.description}</div>
+      <div class="fac-divider"></div>
+      <div class="fac-stars-row" id="frow-${i}"><label>Faculty Rating:</label>${starHtml}</div>
+      <textarea class="fac-textarea" id="fcmt-${i}" placeholder="Leave feedback...">${state.comments[i] || ''}</textarea>
+      <button class="fac-submit-btn" onclick="submitReview(${i})">Submit Review</button>
+    </div>`;
+  });
+  html += '</div>';
+  sec.innerHTML = html;
+}
+
+// ============================================================
+// CHIP BUILDERS
+// ============================================================
+function buildChips(containerId, items, stateKey) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = '';
+  items.forEach(item => {
+    const c = document.createElement('span');
+    c.className = 'chip' + (state[stateKey].includes(item) ? ' on' : '');
+    c.textContent = item;
+    c.onclick = async () => {
+      if (state[stateKey].includes(item)) {
+        state[stateKey] = state[stateKey].filter(x => x !== item);
+      } else {
+        state[stateKey].push(item);
+      }
+      buildChips(containerId, items, stateKey);
+      updateGenBtn();
+      // Save to backend when skills/interests change
+      await saveSkillsInterestsToBackend();
+    };
+    el.appendChild(c);
+  });
+}
+
+function buildDiff() {
+  const el = document.getElementById('diffRow');
+  if (!el) return;
+  el.innerHTML = '';
+  DIFFS.forEach(d => {
+    const btn = document.createElement('button');
+    const key = d.toLowerCase();
+    btn.className = 'diff-btn' + (state.difficulty.includes(d) ? ` on-${key}` : '');
+    btn.textContent = d;
+    btn.onclick = () => {
+      if (state.difficulty.includes(d)) {
+        state.difficulty = state.difficulty.filter(x => x !== d);
+      } else {
+        state.difficulty.push(d);
+      }
+      buildDiff();
+    };
+    el.appendChild(btn);
+  });
+}
+
+function updateGenBtn() {
+  const btn = document.getElementById('genBtn');
+  if (btn) btn.disabled = state.loading || (state.skills.length === 0 && state.interests.length === 0);
+}
+
+function init() {
+  buildChips('skillChips', SKILLS, 'skills');
+  buildChips('interestChips', INTERESTS, 'interests');
+  buildDiff();
+  renderIdeas();
+  renderFaculty();
+  updateGenBtn();
+}
+
+// ============================================================
+// AUTH FUNCTIONS
+// ============================================================
+function showAuthForm(which) {
+  document.getElementById('loginForm').style.display = which === 'login' ? 'block' : 'none';
+  document.getElementById('signupForm').style.display = which === 'signup' ? 'block' : 'none';
+  document.getElementById('tabLogin').classList.toggle('active', which === 'login');
+  document.getElementById('tabSignup').classList.toggle('active', which === 'signup');
+}
+
+function setLoginRole(r) { authState.loginRole = r; document.getElementById('lr-student').classList.toggle('active', r === 'student'); document.getElementById('lr-faculty').classList.toggle('active', r === 'faculty'); }
+function setSignupRole(r) { authState.signupRole = r; document.getElementById('sr-student').classList.toggle('active', r === 'student'); document.getElementById('sr-faculty').classList.toggle('active', r === 'faculty'); }
+function togglePw(id, btn) { const inp = document.getElementById(id); if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '🙈'; } else { inp.type = 'password'; btn.textContent = '👁'; } }
+
+async function doLogin() {
+  const email = document.getElementById('l-email').value.trim();
+  const password = document.getElementById('l-pass').value;
+  if (!email || !password) { alert('Please enter email and password'); return; }
+  await login(email, password, authState.loginRole);
+}
+
+async function doSignup() {
+  const name = document.getElementById('s-name').value.trim();
+  const email = document.getElementById('s-email').value.trim();
+  const password = document.getElementById('s-pass').value;
+  const password2 = document.getElementById('s-pass2').value;
+  if (password !== password2) { alert('Passwords do not match'); return; }
+  if (password.length < 6) { alert('Password must be at least 6 characters'); return; }
+  await signup(name, email, password, authState.signupRole);
+}
+
+function showApp() {
+  document.getElementById('authPage').style.display = 'none';
+  document.getElementById('mainPage').style.display = 'block';
+  document.getElementById('userName').textContent = currentUser.name;
+  document.getElementById('userRole').textContent = currentUser.role === 'faculty' ? 'Faculty' : 'Student';
+  document.getElementById('userAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+  init();
+}
+
+function doLogout() {
+  currentUser = null;
+  localStorage.removeItem('currentUser');
+  state = { skills: [], interests: [], difficulty: [], ideas: [], loading: false, studentRatings: {}, facultyRatings: {}, comments: {}, submitted: {}, totalGenerated: 0 };
+  document.getElementById('authPage').style.display = 'flex';
+  document.getElementById('mainPage').style.display = 'none';
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'student') document.querySelectorAll('.nav-tab')[0].classList.add('active');
+  else { document.querySelectorAll('.nav-tab')[1].classList.add('active'); renderFaculty(); }
+}
+
+// ============================================================
+// MAIN GENERATE FUNCTION (SAVES TO DATABASE)
+// ============================================================
+async function generateIdeas() {
+  if (state.loading) return;
+  state.loading = true;
+  updateGenBtn();
+  document.getElementById('genBtnText').textContent = 'Generating Ideas...';
+  renderLoading();
+  
+  await new Promise(resolve => setTimeout(resolve, 800));
+  
+  state.ideas = generateLocalIdeas();
+  state.totalGenerated += state.ideas.length;
+  document.getElementById('genCount').textContent = state.totalGenerated;
+  
+  // SAVE IDEAS TO DATABASE
+  await saveIdeasToBackend();
+  
+  state.loading = false;
+  document.getElementById('genBtnText').textContent = '✨ Generate New Ideas ✨';
+  updateGenBtn();
+  renderIdeas();
+  renderFaculty();
+}
+
+async function rateIdea(idx, stars) {
+  state.studentRatings[idx] = stars;
+  await saveRatingToBackend(idx, stars);
+  const row = document.getElementById('srow-' + idx);
+  if (row) {
+    let h = '<label>Rate:</label>';
+    for (let s = 1; s <= 5; s++) h += `<span class="star${stars >= s ? ' on' : ''}" onclick="rateIdea(${idx},${s})">★</span>`;
+    row.innerHTML = h;
+  }
+}
+
+function rateFac(idx, stars) { state.facultyRatings[idx] = stars; renderFaculty(); }
+function submitReview(idx) { const cmt = document.getElementById('fcmt-' + idx); if (cmt) state.comments[idx] = cmt.value; state.submitted[idx] = true; renderFaculty(); alert('Review submitted!'); }
+
+// Load saved user on page load
+const savedUser = localStorage.getItem('currentUser');
+if (savedUser) {
+  currentUser = JSON.parse(savedUser);
+  showApp();
+  loadUserData();
+}
+</script>
+</body>
+</html>
